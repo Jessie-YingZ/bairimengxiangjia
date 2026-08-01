@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>白日梦想家</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: radial-gradient(ellipse at center, #6a6a78 0%, #3a3a44 100%);
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== 开始页 ===== */
+#setup-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+.setup-card {
+  background: linear-gradient(135deg, #4a4a58, #2e2e38);
+  border: 2px solid #ffd700;
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: 0 0 40px rgba(255, 215, 0, 0.2);
+}
+.setup-card h1 {
+  text-align: center;
+  background: linear-gradient(90deg, #ffd700, #ff8c00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+.setup-card .subtitle {
+  text-align: center;
+  color: #aaa;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+.form-group { margin-bottom: 20px; }
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #ffd700;
+  font-size: 14px;
+}
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.4);
+  color: #fff;
+  font-size: 16px;
+}
+.form-group input:focus {
+  outline: none;
+  border-color: #e94560;
+}
+.amounts-preview {
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 16px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 40px;
+}
+.amount-chip {
+  background: rgba(255, 215, 0, 0.08);
+  border: 1px solid #b8860b;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #ffd700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.amount-chip .chip-label {
+  color: #888;
+  font-size: 10px;
+}
+.amount-chip input {
+  width: 56px;
+  background: transparent;
+  border: none;
+  color: #ffd700;
+  font-size: 12px;
+  text-align: center;
+  font-weight: bold;
+  padding: 0;
+}
+.amount-chip input:focus {
+  outline: 1px solid #ffd700;
+  border-radius: 3px;
+}
+/* 隐藏 number 输入框的箭头 */
+.amount-chip input::-webkit-outer-spin-button,
+.amount-chip input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.amount-chip input[type=number] { -moz-appearance: textfield; }
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(90deg, #ffd700, #ffaa00);
+  color: #1a1a1a;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(255, 215, 0, 0.4); }
+.btn-secondary {
+  background: rgba(255, 215, 0, 0.1);
+  color: #ffd700;
+  border: 1px solid #b8860b;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.btn-secondary:hover { background: rgba(255, 215, 0, 0.2); }
+.rules {
+  margin-top: 20px;
+  padding: 14px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #888;
+  line-height: 1.7;
+}
+.rules b { color: #ffd700; }
+
+/* ===== 游戏页 ===== */
+#game-screen {
+  display: none;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.game-title {
+  background: linear-gradient(90deg, #ffd700, #ff8c00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 26px;
+  font-weight: bold;
+}
+.round-info {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.info-badge {
+  background: rgba(255, 215, 0, 0.12);
+  border: 1px solid #ffd700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.info-badge span { color: #ffd700; font-weight: bold; }
+
+.game-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.board-section {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid #666;
+  border-radius: 10px;
+  padding: 10px;
+}
+.boxes-area {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 8px;
+}
+.box {
+  aspect-ratio: 3/4.2;
+  background: linear-gradient(160deg, #faf0d8 0%, #e6c659 50%, #c9961f 100%);
+  border: 2px solid #a07c14;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s;
+  user-select: none;
+  text-align: center;
+  padding: 4px;
+  min-height: 0;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+    0 3px 6px rgba(0, 0, 0, 0.35);
+}
+.box:hover:not(.disabled) {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+    0 8px 16px rgba(255, 215, 0, 0.45);
+  border-color: #ffd700;
+}
+.box.disabled { cursor: not-allowed; }
+.box.opened {
+  background: linear-gradient(160deg, #3a4a5a 0%, #1f2a38 100%);
+  border-color: #5a6a7a;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+.box.opened .box-amount { color: #b8d4f0; font-size: 14px; }
+.box.opened .box-number { color: #8aa4c0; }
+.box.base {
+  border-color: #ffd700;
+  background: linear-gradient(160deg, #fffbe6 0%, #ffd700 50%, #ffa940 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.7),
+    inset 0 -2px 4px rgba(200, 120, 0, 0.3),
+    0 0 24px rgba(255, 215, 0, 0.6);
+  animation: pulse 2s infinite;
+}
+.box.base .box-label { color: #6a4a00; font-weight: bold; }
+.box.base .box-amount { color: #6a4a00; }
+.box.base .box-number { color: #8b6914; }
+@keyframes pulse {
+  0%, 100% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.7), inset 0 -2px 4px rgba(200,120,0,0.3), 0 0 24px rgba(255, 215, 0, 0.6); }
+  50% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.7), inset 0 -2px 4px rgba(200,120,0,0.3), 0 0 36px rgba(255, 215, 0, 0.9); }
+}
+/* 底箱在顶部独占一整行，突出显示 */
+.box.base-spotlight {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  height: 56px;
+  flex-direction: row;
+  gap: 18px;
+  padding: 6px 20px;
+}
+.box.base-spotlight .box-number { font-size: 16px; }
+.box.base-spotlight .box-label { font-size: 15px; }
+.box.base-spotlight .box-amount { font-size: 20px; }
+.box-number {
+  font-size: 18px;
+  color: #5a4a1a;
+  margin-bottom: 2px;
+  font-weight: bold;
+  line-height: 1;
+}
+.box-amount, .box-label {
+  font-size: 17px;
+  font-weight: bold;
+  color: #2a1a00;
+  line-height: 1.1;
+}
+.box.base .box-label { font-size: 13px; }
+.box.base .box-amount { font-size: 15px; }
+.box.opened .box-amount { font-size: 14px; }
+
+/* ===== 金额板（两栏：左低13 右高13）===== */
+.board-title {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.amounts-board {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.board-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  max-width: 220px;
+}
+.amount-item {
+  padding: 4px 6px;
+  font-size: 12px;
+  border-radius: 4px;
+  text-align: center;
+  transition: all 0.3s;
+}
+.amount-item.unopened {
+  background: rgba(0, 100, 200, 0.2);
+  border: 1px solid #4a90e2;
+  color: #6ab0ff;
+}
+.amount-item.opened {
+  background: rgba(200, 50, 50, 0.15);
+  border: 1px solid #663333;
+  color: #555;
+  text-decoration: line-through;
+}
+
+/* ===== 报价面板（内嵌在金额板上方，不遮罩箱子）===== */
+.offer-panel {
+  display: none;
+  background: linear-gradient(135deg, #4a4a58, #2e2e38);
+  border: 2px solid #ffd700;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.35);
+  animation: panelIn 0.3s;
+}
+.offer-panel.active { display: block; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.offer-panel-card h2 {
+  color: #ffd700;
+  margin-bottom: 8px;
+  font-size: 20px;
+  text-align: center;
+}
+.offer-panel-card { text-align: center; }
+.offer-panel .offer-amount { font-size: 44px; margin: 10px 0; }
+.offer-panel .offer-input { max-width: 320px; margin: 10px auto 0; }
+.offer-panel .btn-primary { max-width: 320px; margin: 16px auto 0; }
+
+/* ===== 弹窗 ===== */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal.active { display: flex; }
+.modal-card {
+  background: linear-gradient(135deg, #4a4a58, #2e2e38);
+  border: 2px solid #ffd700;
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(255, 215, 0, 0.35);
+  animation: zoomIn 0.3s;
+}
+@keyframes zoomIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-card h2 {
+  color: #ffd700;
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+.modal-card p { color: #ccc; font-size: 14px; line-height: 1.7; }
+.offer-amount {
+  font-size: 52px;
+  font-weight: bold;
+  background: linear-gradient(90deg, #ffd700, #ff8c00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 18px 0;
+}
+.offer-info {
+  color: #888;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.offer-input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #b8860b;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.4);
+  color: #ffd700;
+  font-size: 20px;
+  text-align: center;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.offer-input:focus {
+  outline: none;
+  border-color: #ffd700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+.offer-input::placeholder { color: #666; font-weight: normal; font-size: 14px; }
+.modal-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.modal-buttons button {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.btn-deal {
+  background: linear-gradient(90deg, #ffd700, #ffaa00);
+  color: #1a1a1a;
+}
+.btn-nodeal {
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  border: 1px solid #888;
+}
+.btn-counter {
+  background: linear-gradient(90deg, #5b9bd5, #4a90e2);
+  color: #fff;
+  border: 1px solid #3a7ec2;
+}
+.btn-counter:disabled {
+  background: rgba(0,0,0,0.3);
+  color: #555;
+  border: 1px solid #444;
+  cursor: not-allowed;
+}
+.modal-buttons button:hover:not(:disabled) { transform: translateY(-2px); }
+
+/* ===== Toast ===== */
+.message-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.9);
+  border: 1px solid #ffd700;
+  color: #ffd700;
+  padding: 12px 24px;
+  border-radius: 30px;
+  z-index: 200;
+  font-size: 14px;
+  display: none;
+  max-width: 90%;
+  text-align: center;
+}
+.message-toast.show {
+  display: block;
+  animation: slideDown 0.3s;
+}
+@keyframes slideDown {
+  from { transform: translate(-50%, -50px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .boxes-area { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .box-number { font-size: 12px; }
+  .box-amount, .box-label { font-size: 13px; }
+  .box.opened .box-amount { font-size: 12px; }
+  .box.base-spotlight { height: 46px; gap: 10px; padding: 4px 12px; }
+  .box.base-spotlight .box-number { font-size: 13px; }
+  .box.base-spotlight .box-label { font-size: 12px; }
+  .box.base-spotlight .box-amount { font-size: 16px; }
+  .amount-item { font-size: 10px; padding: 3px 4px; }
+  .offer-amount { font-size: 38px; }
+  .game-title { font-size: 22px; }
+  .setup-card { padding: 28px; }
+  .amounts-board { flex-direction: row; }
+  .board-col { max-width: 50%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 开始页 ===== -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <h1>白日梦想家</h1>
+    <p class="subtitle">26 个箱子，一个梦想，敢不敢 Deal？</p>
+    <div class="form-group">
+      <label>输入金额上限（元）</label>
+      <input type="number" id="max-amount" value="2000" min="100" step="1">
+    </div>
+    <button class="btn-secondary" id="preview-btn">生成金额预览</button>
+    <div class="amounts-preview" id="amounts-preview"></div>
+    <button class="btn-primary" id="start-btn">开始游戏</button>
+    <div class="rules">
+      <b>规则：</b>26 个箱子各装一笔钱（0.1 到上限，指数分布）。先选 1 个作底箱，再按 6→5→4→3→2→1→1→1→1 的轮次开箱。
+      每轮结束资本家会给你一个 offer，选 <b>Deal</b> 拿钱走人，选 <b>No Deal</b> 继续开。
+      开到只剩底箱和 1 个箱子时，可选择是否交换。报价 = 剩余期望值 × 折扣（前期低、后期高）。
+    </div>
+  </div>
+</div>
+
+<!-- ===== 游戏页 ===== -->
+<div id="game-screen">
+  <div class="game-header">
+    <div class="game-title">白日梦想家</div>
+    <div class="round-info">
+      <div class="info-badge">第 <span id="round-num">1</span> 轮</div>
+      <div class="info-badge">本轮还需开 <span id="to-open">6</span> 个</div>
+      <div class="info-badge">底箱：<span id="base-num">未选</span></div>
+      <button class="btn-secondary" id="restart-btn">重新开始</button>
+    </div>
+  </div>
+  <div class="game-main">
+    <!-- 报价面板（嵌入在金额板上方，不遮罩箱子） -->
+    <div class="offer-panel" id="offer-modal">
+      <div class="offer-panel-card">
+        <!-- 第一步：资本家填报价 -->
+        <div id="offer-step1">
+          <h2>资本家，给出你的报价</h2>
+          <div class="offer-info" id="offer-range"></div>
+          <div class="offer-info" id="offer-ev-info"></div>
+          <input type="number" id="offer-input" class="offer-input" placeholder="资本家填入报价" step="0.1" min="0.1">
+          <button class="btn-primary" id="confirm-offer-btn" style="margin-top:16px">确定报价</button>
+        </div>
+        <!-- 第二步：玩家选 Deal / No Deal / 还价 -->
+        <div id="offer-step2" style="display:none">
+          <h2>资本家的报价</h2>
+          <div class="offer-amount" id="offer-amount">¥0</div>
+          <div class="offer-info" id="offer-info"></div>
+          <div class="modal-buttons">
+            <button class="btn-nodeal" id="no-deal-btn">No Deal 继续开</button>
+            <button class="btn-counter" id="counter-offer-btn">还价（仅1次）</button>
+            <button class="btn-deal" id="deal-btn">Deal 拿钱走人</button>
+          </div>
+        </div>
+        <!-- 第三步：玩家填还价 -->
+        <div id="offer-step3" style="display:none">
+          <h2>玩家还价</h2>
+          <div class="offer-info" id="counter-original-offer"></div>
+          <input type="number" id="counter-input" class="offer-input" placeholder="玩家填入还价" step="0.1" min="0.1">
+          <button class="btn-primary" id="confirm-counter-btn" style="margin-top:16px">提交还价</button>
+        </div>
+        <!-- 第四步：资本家回应还价 -->
+        <div id="offer-step4" style="display:none">
+          <h2>玩家还价</h2>
+          <div class="offer-amount" id="counter-amount">¥0</div>
+          <div class="offer-info" id="counter-info"></div>
+          <div class="modal-buttons">
+            <button class="btn-nodeal" id="counter-no-deal-btn">No Deal 继续开</button>
+            <button class="btn-deal" id="counter-deal-btn">Deal 接受还价</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="board-section">
+      <div class="board-title">剩余 / 已开金额（左：低 13 由小到大 · 右：高 13 由小到大）</div>
+      <div class="amounts-board" id="amounts-board"></div>
+    </div>
+    <div class="boxes-area" id="boxes-area"></div>
+  </div>
+</div>
+
+<!-- ===== 交换弹窗 ===== -->
+<div class="modal" id="swap-modal">
+  <div class="modal-card">
+    <h2>最后的机会</h2>
+    <p>只剩你的底箱和最后一个箱子了。<br>要不要交换？</p>
+    <div class="modal-buttons" style="margin-top:24px">
+      <button class="btn-nodeal" id="no-swap-btn">不换，相信底箱</button>
+      <button class="btn-deal" id="swap-btn">换！</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 结果弹窗 ===== -->
+<div class="modal" id="result-modal">
+  <div class="modal-card">
+    <h2 id="result-title">游戏结束</h2>
+    <div class="offer-amount" id="result-amount">¥0</div>
+    <div class="offer-info" id="result-info"></div>
+    <button class="btn-primary" id="play-again-btn">再来一局</button>
+  </div>
+</div>
+
+<div class="message-toast" id="toast"></div>
+
+<script>
+// ===== 游戏配置 =====
+const ROUNDS = [6, 5, 4, 3, 2, 1, 1, 1, 1]; // 每轮开箱数量，共开 24 个，剩底箱+1 时进入交换
+// 每轮后报价折扣（占剩余期望值的比例）：前期低逼你继续开，后期高接近期望值
+const DISCOUNTS = [0.32, 0.40, 0.48, 0.56, 0.64, 0.72, 0.80, 0.87, 0.93];
+
+// ===== 状态 =====
+let state = {
+  amounts: [],       // 26 个金额（升序）
+  boxes: [],         // {amount, opened, isBase}
+  baseIndex: -1,
+  currentRound: 0,
+  openedThisRound: 0,
+  phase: 'select-base', // select-base | opening | offer | swap | final-offer | end
+  hasCounterOffered: false,  // 玩家是否已用过还价机会
+};
+
+// ===== 金额生成（低 13 + 高 13 分段对数均分）=====
+function generateAmounts(maxAmount) {
+  const lowMax = maxAmount * 0.15;   // 低端上限
+  const highMin = maxAmount * 0.25;  // 高端下限
+  const amounts = [];
+  // 低端 13 个：0.1 → lowMax 对数均分
+  const lowLogMin = Math.log(0.1);
+  const lowLogMax = Math.log(lowMax);
+  for (let i = 0; i < 13; i++) {
+    const t = i / 12;
+    amounts.push(roundAmount(Math.exp(lowLogMin + (lowLogMax - lowLogMin) * t)));
+  }
+  // 高端 13 个：highMin → maxAmount 对数均分
+  const highLogMin = Math.log(highMin);
+  const highLogMax = Math.log(maxAmount);
+  for (let i = 0; i < 13; i++) {
+    const t = i / 12;
+    amounts.push(roundAmount(Math.exp(highLogMin + (highLogMax - highLogMin) * t)));
+  }
+  amounts[0] = 0.1;
+  amounts[25] = maxAmount;
+  // 去重保序
+  for (let i = 1; i < 26; i++) {
+    if (amounts[i] <= amounts[i-1]) {
+      amounts[i] = nextAmount(amounts[i-1], amounts[i+1] || maxAmount);
+    }
+  }
+  return amounts;
+}
+function roundAmount(v) {
+  if (v < 1) return Math.round(v * 100) / 100;
+  if (v < 10) return Math.round(v * 10) / 10;
+  if (v < 100) return Math.round(v);
+  if (v < 1000) return Math.round(v / 5) * 5;
+  return Math.round(v / 10) * 10;
+}
+function nextAmount(prev, next) {
+  let v = prev * 1.15;
+  if (v >= next) v = (prev + next) / 2;
+  return roundAmount(v);
+}
+
+// ===== 开始页：金额预览（可编辑）=====
+document.getElementById('preview-btn').addEventListener('click', () => {
+  const max = parseFloat(document.getElementById('max-amount').value);
+  if (!max || max < 100) { showToast('请输入不小于 100 的金额'); return; }
+  const amounts = generateAmounts(max);
+  const preview = document.getElementById('amounts-preview');
+  preview.innerHTML = amounts.map((a, i) => `
+    <span class="amount-chip">
+      <span class="chip-label">${i+1}</span>
+      <input type="number" value="${a}" step="0.1" min="0.1">
+    </span>
+  `).join('');
+});
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  // 收集并验证玩家填入的 26 个金额
+  const inputs = document.querySelectorAll('#amounts-preview input');
+  if (inputs.length !== 26) {
+    alert('请先点击"生成金额预览"');
+    return;
+  }
+  const values = [];
+  for (let i = 0; i < inputs.length; i++) {
+    const v = parseFloat(inputs[i].value);
+    if (isNaN(v) || v <= 0) {
+      alert(`第 ${i+1} 个金额无效：请填入大于 0 的数字`);
+      inputs[i].focus();
+      return;
+    }
+    values.push(v);
+  }
+  // 检查重复
+  const seen = new Set();
+  for (let i = 0; i < values.length; i++) {
+    if (seen.has(values[i])) {
+      alert(`第 ${i+1} 个金额 ¥${formatAmount(values[i])} 与前面重复，每个金额必须唯一`);
+      inputs[i].focus();
+      return;
+    }
+    seen.add(values[i]);
+  }
+  // 排序后使用（不影响箱子里的随机分配，只是金额板按升序显示）
+  state.amounts = values.slice().sort((a, b) => a - b);
+  startGame();
+});
+
+// ===== Fisher-Yates 洗牌算法（保证绝对随机）=====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== 启动一局游戏 =====
+function startGame() {
+  // 用 Fisher-Yates 洗牌把 26 个金额随机分配到 26 个箱子
+  const shuffled = shuffle(state.amounts);
+  state.boxes = shuffled.map(amount => ({ amount, opened: false, isBase: false }));
+  state.baseIndex = -1;
+  state.currentRound = 0;
+  state.openedThisRound = 0;
+  state.phase = 'select-base';
+  state.hasCounterOffered = false;
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  renderBoxes();
+  renderAmountsBoard();
+  updateHeader();
+  showToast('请选择一个箱子作为你的底箱');
+}
+
+// ===== 渲染箱子（底箱保持原位置，仅高亮）=====
+function renderBoxes() {
+  const area = document.getElementById('boxes-area');
+  area.innerHTML = '';
+
+  state.boxes.forEach((box, i) => {
+    const el = document.createElement('div');
+    el.className = 'box';
+    if (box.opened) el.classList.add('opened');
+    if (box.isBase) el.classList.add('base');
+
+    // 判断是否可点
+    const canClick =
+      (state.phase === 'select-base') ||
+      (state.phase === 'opening' && !box.opened && !box.isBase);
+    if (!canClick) el.classList.add('disabled');
+
+    // 内容
+    let inner = `<div class="box-number">${i+1}</div>`;
+    if (box.opened) {
+      inner += `<div class="box-amount">¥${formatAmount(box.amount)}</div>`;
+    } else if (box.isBase) {
+      // 游戏结束时揭示底箱金额
+      const showAmount = state.phase === 'end';
+      const amountText = showAmount ? `¥${formatAmount(box.amount)}` : '?';
+      inner += `<div class="box-label">底箱</div><div class="box-amount">${amountText}</div>`;
+    } else {
+      inner += `<div class="box-amount">?</div>`;
+    }
+    el.innerHTML = inner;
+    el.addEventListener('click', () => onBoxClick(i));
+    area.appendChild(el);
+  });
+}
+
+// ===== 点击箱子 =====
+function onBoxClick(i) {
+  const box = state.boxes[i];
+  if (box.opened) return;
+
+  if (state.phase === 'select-base') {
+    state.boxes[i].isBase = true;
+    state.baseIndex = i;
+    state.phase = 'opening';
+    renderBoxes();
+    updateHeader();
+    showToast(`底箱已选定：No.${i+1}，开始第 1 轮，开 ${ROUNDS[0]} 个箱子`);
+  } else if (state.phase === 'opening') {
+    if (box.isBase) { showToast('底箱不能打开'); return; }
+    box.opened = true;
+    state.openedThisRound++;
+    renderBoxes();
+    renderAmountsBoard();
+    updateHeader();
+
+    // 检查本轮是否结束
+    if (state.openedThisRound >= ROUNDS[state.currentRound]) {
+      // 每轮开完后都先弹 offer（包括只剩底箱+1个的最后一轮）
+      state.phase = 'offer';
+      showToast('资本家正在思考报价...');
+      setTimeout(showOfferModal, 1000);
+    }
+  }
+}
+
+// ===== 报价计算 =====
+function calculateOfferRange() {
+  const remaining = state.boxes.filter(b => !b.opened).map(b => b.amount); // 含底箱
+  const ev = remaining.reduce((s, v) => s + v, 0) / remaining.length;
+  const discount = DISCOUNTS[state.currentRound] ?? 0.95;
+  const suggested = Math.max(0.1, roundAmount(ev * discount));
+  // 建议范围：建议报价的 80% ~ 120%
+  const low = Math.max(0.1, roundAmount(suggested * 0.8));
+  const high = roundAmount(suggested * 1.2);
+  return { low, high, suggested, ev, remainingCount: remaining.length, discount };
+}
+
+function showOfferModal() {
+  const { low, high, suggested, ev, remainingCount, discount } = calculateOfferRange();
+  // 第一步：资本家填报价
+  document.getElementById('offer-step1').style.display = 'block';
+  document.getElementById('offer-step2').style.display = 'none';
+  document.getElementById('offer-step3').style.display = 'none';
+  document.getElementById('offer-step4').style.display = 'none';
+  document.getElementById('offer-range').textContent =
+    `建议报价范围：¥${formatAmount(low)} — ¥${formatAmount(high)}`;
+  document.getElementById('offer-ev-info').textContent =
+    `剩余 ${remainingCount} 个箱子（含底箱） · 期望值 ¥${formatAmount(roundAmount(ev))}`;
+  document.getElementById('offer-input').value = '';
+  // 预先控制还价按钮：已用过则隐藏（双重保险）
+  document.getElementById('counter-offer-btn').style.display = state.hasCounterOffered ? 'none' : '';
+  document.getElementById('offer-modal').classList.add('active');
+  setTimeout(() => document.getElementById('offer-input').focus(), 100);
+}
+
+// 资本家确定报价后，进入第二步让玩家选 Deal/No Deal/还价
+document.getElementById('confirm-offer-btn').addEventListener('click', () => {
+  const input = document.getElementById('offer-input');
+  const v = parseFloat(input.value);
+  if (isNaN(v) || v <= 0) {
+    alert('请填入大于 0 的报价');
+    input.focus();
+    return;
+  }
+  // 显示第二步
+  document.getElementById('offer-step1').style.display = 'none';
+  document.getElementById('offer-step2').style.display = 'block';
+  document.getElementById('offer-amount').textContent = `¥${formatAmount(roundAmount(v))}`;
+  const { ev, remainingCount } = calculateOfferRange();
+  document.getElementById('offer-info').textContent =
+    `剩余 ${remainingCount} 个箱子（含底箱） · 期望值 ¥${formatAmount(roundAmount(ev))}`;
+  // 控制还价按钮：已用过则隐藏
+  const counterBtn = document.getElementById('counter-offer-btn');
+  counterBtn.style.display = state.hasCounterOffered ? 'none' : '';
+});
+
+document.getElementById('deal-btn').addEventListener('click', () => {
+  // 用资本家填入的报价
+  const offer = parseFloat(document.getElementById('offer-input').value);
+  document.getElementById('offer-modal').classList.remove('active');
+  // 恢复标题为常规报价标题
+  document.getElementById('offer-step1').querySelector('h2').textContent = '资本家，给出你的报价';
+  const msg = state.phase === 'final-offer'
+    ? '你接受了资本家的最终报价，带着现金离开。'
+    : '你接受了资本家的报价，带着现金离开。';
+  endGame(offer, msg);
+});
+
+document.getElementById('no-deal-btn').addEventListener('click', () => {
+  document.getElementById('offer-modal').classList.remove('active');
+  // 恢复标题为常规报价标题
+  document.getElementById('offer-step1').querySelector('h2').textContent = '资本家，给出你的报价';
+  proceedAfterRejection();
+});
+
+// 拒绝报价后：自动进入下一轮 / 交换 / 揭晓（共用逻辑）
+function proceedAfterRejection() {
+  if (state.phase === 'final-offer') {
+    // 最终报价被拒，揭晓底箱
+    endGame(state.boxes[state.baseIndex].amount, '你拒绝了最终报价，揭晓底箱结果。');
+    return;
+  }
+  const totalUnopened = state.boxes.filter(b => !b.opened).length; // 含底箱
+  if (totalUnopened <= 2) {
+    // 最后一轮报价被拒，进入交换环节
+    state.phase = 'swap';
+    setTimeout(showSwapModal, 600);
+  } else {
+    state.currentRound++;
+    state.openedThisRound = 0;
+    state.phase = 'opening';
+    updateHeader();
+    renderBoxes();
+    const next = ROUNDS[state.currentRound] ?? 1;
+    showToast(`No Deal！进入第 ${state.currentRound + 1} 轮，开 ${next} 个箱子`);
+  }
+}
+
+// ===== 玩家还价逻辑 =====
+// 第二步点"还价" → 第三步填还价金额
+document.getElementById('counter-offer-btn').addEventListener('click', () => {
+  const originalOffer = document.getElementById('offer-amount').textContent;
+  document.getElementById('offer-step2').style.display = 'none';
+  document.getElementById('offer-step3').style.display = 'block';
+  document.getElementById('counter-original-offer').textContent = `资本家报价：${originalOffer}`;
+  document.getElementById('counter-input').value = '';
+  setTimeout(() => document.getElementById('counter-input').focus(), 100);
+});
+
+// 第三步提交还价 → 第四步资本家回应
+document.getElementById('confirm-counter-btn').addEventListener('click', () => {
+  const input = document.getElementById('counter-input');
+  const v = parseFloat(input.value);
+  if (isNaN(v) || v <= 0) {
+    alert('请填入大于 0 的还价');
+    input.focus();
+    return;
+  }
+  document.getElementById('offer-step3').style.display = 'none';
+  document.getElementById('offer-step4').style.display = 'block';
+  document.getElementById('counter-amount').textContent = `¥${formatAmount(roundAmount(v))}`;
+  const { ev, remainingCount } = calculateOfferRange();
+  document.getElementById('counter-info').textContent =
+    `剩余 ${remainingCount} 个箱子（含底箱） · 期望值 ¥${formatAmount(roundAmount(ev))}`;
+});
+
+// 第四步：资本家接受还价
+document.getElementById('counter-deal-btn').addEventListener('click', () => {
+  const counterOffer = parseFloat(document.getElementById('counter-input').value);
+  document.getElementById('offer-modal').classList.remove('active');
+  state.hasCounterOffered = true; // 标记已使用
+  document.getElementById('offer-step1').querySelector('h2').textContent = '资本家，给出你的报价';
+  endGame(counterOffer, '资本家接受了你的还价，带着现金离开。');
+});
+
+// 第四步：资本家拒绝还价 → 自动进入下一轮
+document.getElementById('counter-no-deal-btn').addEventListener('click', () => {
+  state.hasCounterOffered = true; // 标记已使用
+  document.getElementById('offer-modal').classList.remove('active');
+  document.getElementById('offer-step1').querySelector('h2').textContent = '资本家，给出你的报价';
+  showToast('资本家拒绝了你的还价，自动进入下一轮');
+  setTimeout(proceedAfterRejection, 800);
+});
+
+// ===== 交换阶段 =====
+function showSwapModal() {
+  document.getElementById('swap-modal').classList.add('active');
+}
+function handleSwap(swapped) {
+  document.getElementById('swap-modal').classList.remove('active');
+  if (swapped) {
+    const otherIdx = state.boxes.findIndex((b, i) => !b.opened && i !== state.baseIndex);
+    state.boxes[state.baseIndex].isBase = false;
+    state.baseIndex = otherIdx;
+    state.boxes[otherIdx].isBase = true;
+    renderBoxes();
+  }
+  // 交换后进入最终报价阶段（资本家最后报价，玩家可接受或拒绝揭晓底箱）
+  state.phase = 'final-offer';
+  showToast('资本家正在思考最终报价...');
+  setTimeout(showFinalOfferModal, 1000);
+}
+document.getElementById('swap-btn').addEventListener('click', () => handleSwap(true));
+document.getElementById('no-swap-btn').addEventListener('click', () => handleSwap(false));
+
+// ===== 最终报价（交换后）=====
+function showFinalOfferModal() {
+  // 复用 offer 面板，标题改为"最终报价"
+  const { low, high, ev, remainingCount } = calculateOfferRange();
+  document.getElementById('offer-step1').style.display = 'block';
+  document.getElementById('offer-step2').style.display = 'none';
+  document.getElementById('offer-step3').style.display = 'none';
+  document.getElementById('offer-step4').style.display = 'none';
+  document.getElementById('offer-step1').querySelector('h2').textContent = '资本家，给出你的最终报价';
+  document.getElementById('offer-range').textContent =
+    `建议报价范围：¥${formatAmount(low)} — ¥${formatAmount(high)}`;
+  document.getElementById('offer-ev-info').textContent =
+    `剩余 2 个箱子 · 期望值 ¥${formatAmount(roundAmount(ev))}`;
+  document.getElementById('offer-input').value = '';
+  // 预先控制还价按钮：已用过则隐藏
+  document.getElementById('counter-offer-btn').style.display = state.hasCounterOffered ? 'none' : '';
+  document.getElementById('offer-modal').classList.add('active');
+  setTimeout(() => document.getElementById('offer-input').focus(), 100);
+}
+
+// ===== 游戏结束 =====
+function endGame(amount, msg) {
+  state.phase = 'end';
+  // 揭示所有箱子
+  state.boxes.forEach(b => b.opened = true);
+  state.boxes[state.baseIndex].opened = false;
+  state.boxes[state.baseIndex].isBase = true;
+  renderBoxes();
+  document.getElementById('result-amount').textContent = `¥${formatAmount(amount)}`;
+  document.getElementById('result-info').textContent = msg;
+  document.getElementById('result-modal').classList.add('active');
+}
+// 重置到开始页（重新开始 / 再来一局共用）
+function resetToSetup() {
+  // 关闭所有弹窗和报价面板
+  document.getElementById('offer-modal').classList.remove('active');
+  document.getElementById('swap-modal').classList.remove('active');
+  document.getElementById('result-modal').classList.remove('active');
+  // 重置报价面板步骤和标题
+  document.getElementById('offer-step1').style.display = 'block';
+  document.getElementById('offer-step2').style.display = 'none';
+  document.getElementById('offer-step3').style.display = 'none';
+  document.getElementById('offer-step4').style.display = 'none';
+  document.getElementById('offer-step1').querySelector('h2').textContent = '资本家，给出你的报价';
+  state.hasCounterOffered = false;
+  // 切换页面
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  // 重新生成金额预览
+  document.getElementById('preview-btn').click();
+}
+document.getElementById('play-again-btn').addEventListener('click', resetToSetup);
+document.getElementById('restart-btn').addEventListener('click', () => {
+  if (confirm('确定要重新开始吗？当前进度将丢失。')) {
+    resetToSetup();
+  }
+});
+
+// ===== 渲染金额板（两栏：左低13从大到小，右高13从小到大，底部为最小/最大值）=====
+function renderAmountsBoard() {
+  const board = document.getElementById('amounts-board');
+  const sorted = [...state.amounts].sort((a, b) => a - b);
+  const low = sorted.slice(0, 13);   // 低 13 个升序
+  const high = sorted.slice(13, 26); // 高 13 个升序
+  const openedAmounts = state.boxes.filter(b => b.opened).map(b => b.amount);
+  const openedCopy = [...openedAmounts];
+  function renderItem(a) {
+    const idx = openedCopy.indexOf(a);
+    const isOpened = idx >= 0;
+    if (isOpened) openedCopy.splice(idx, 1);
+    return `<div class="amount-item ${isOpened ? 'opened' : 'unopened'}">¥${formatAmount(a)}</div>`;
+  }
+  // 左栏：低 13 个正序（顶部=0.1，底部=300）
+  const lowHtml = low.map(renderItem).join('');
+  // 右栏：高 13 个正序（顶部=500，底部=2000）
+  const highHtml = high.map(renderItem).join('');
+  board.innerHTML = `<div class="board-col">${lowHtml}</div><div class="board-col">${highHtml}</div>`;
+}
+
+// ===== 顶部信息 =====
+function updateHeader() {
+  document.getElementById('round-num').textContent = state.currentRound + 1;
+  const remaining = (ROUNDS[state.currentRound] ?? 0) - state.openedThisRound;
+  document.getElementById('to-open').textContent = Math.max(0, remaining);
+  document.getElementById('base-num').textContent =
+    state.baseIndex >= 0 ? `No.${state.baseIndex + 1}` : '未选';
+}
+
+// ===== 工具 =====
+function formatAmount(v) {
+  if (v < 1) return v.toFixed(2);
+  if (v < 10) return v.toFixed(1);
+  return Math.round(v).toLocaleString();
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// 初始化：默认生成一次预览
+document.getElementById('preview-btn').click();
+</script>
+</body>
+</html>
